@@ -48,13 +48,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.marinalucatto.livrosfirebase.ui.theme.Purple400
-import com.marinalucatto.livrosfirebase.ui.theme.WHITE
 import com.marinalucatto.tarefafirebase.database.DataSource
 
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.selects.select
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListaLivros(navController: NavController) {
