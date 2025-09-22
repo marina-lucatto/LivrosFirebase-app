@@ -9,6 +9,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.marinalucatto.livrosfirebase.ui.theme.LivrosFirebaseTheme
+import com.marinalucatto.livrosfirebase.view.Cadastro
+import com.marinalucatto.livrosfirebase.view.Login
 import com.marinalucatto.livrosfirebase.view.descricaoTarefa
 import com.marinalucatto.tarefafirebase.view.CadastroLivros
 import com.marinalucatto.tarefafirebase.view.ListaLivros
@@ -22,7 +24,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             LivrosFirebaseTheme {
                 val navController = rememberNavController()
-                NavHost(navController, startDestination = "CadastroLivros") {
+                NavHost(navController = navController, startDestination = "Login") {
+                    composable(route = "Login"){
+                        Login(navController)
+                    }
+                    composable(route = "Cadastro"){
+                        Cadastro(navController)
+                    }
                     composable(route="CadastroLivros") {
                         CadastroLivros(navController)
                     }
@@ -43,5 +51,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
 
 

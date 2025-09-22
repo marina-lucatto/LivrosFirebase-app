@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.List
@@ -48,6 +49,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.google.rpc.context.AttributeContext
+import com.marinalucatto.livrosfirebase.datasource.Authentication
 import com.marinalucatto.tarefafirebase.database.DataSource
 
 import kotlinx.coroutines.launch
@@ -57,7 +60,8 @@ fun ListaLivros(navController: NavController) {
     val dataSource = DataSource()
     var listaTarefas by remember { mutableStateOf(listOf<Map<String, Any>>()) }
     var mensagem by remember { mutableStateOf("") }
-    val scope = rememberCoroutineScope()
+
+    val Auth = Authentication()
 
     // Carregar lista ao abrir a tela
     LaunchedEffect(Unit) {
@@ -67,33 +71,50 @@ fun ListaLivros(navController: NavController) {
         )
     }
 
-    val DrawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
 
     // Menu de navegação
     ModalNavigationDrawer(
-        drawerState = DrawerState,
+        drawerState = drawerState,
         drawerContent = {
-            ModalDrawerSheet(
-                drawerContainerColor = Color(0xFFE8F5E9)
-            ) {
+            ModalDrawerSheet {
+                NavigationDrawerItem(
+                    label = { Text("Usuário", fontWeight = FontWeight.Bold) },
+                    selected = false,
+                    onClick = { }
+                )
+                NavigationDrawerItem(
+                    label = { Text(Auth.user?.email.toString()) },
+                    selected = false,
+                    onClick = { }
+                )
+                NavigationDrawerItem(
+                    label = { Text("Logout") },
+                    selected = false,
+                    icon = { Icon(Icons.Default.Close, contentDescription = "") },
+                    onClick = {
+                        Auth.logout()
+                        navController.navigate("Login")
+                    }
+                )
+
+                HorizontalDivider()
                 Text(
-                    text = "📚 Menu do app livros",
+                    "Menu de Opções",
                     modifier = Modifier.padding(16.dp),
-                    color = Color(0xFF1B5E20),
                     fontWeight = FontWeight.Bold
                 )
-                HorizontalDivider(color = Color(0xFF81C784))
+
                 NavigationDrawerItem(
                     label = { Text(text = "Lista de Livros") },
-                    selected = true,
-                    onClick = { navController.navigate("ListaLivros") },
-                    icon = { Icon(Icons.Default.List, contentDescription = null) }
+                    selected = false,
+                    onClick = { navController.navigate("ListaLivros") }
                 )
                 NavigationDrawerItem(
-                    label = { Text(text = "Cadastro de Livros") },
+                    label = { Text(text = "Cadastrar Livro") },
                     selected = false,
-                    onClick = { navController.navigate("CadastroLivros") },
-                    icon = { Icon(Icons.Default.MailOutline, contentDescription = null) }
+                    onClick = { navController.navigate("CadastroLivros") }
                 )
             }
         }
@@ -111,7 +132,8 @@ fun ListaLivros(navController: NavController) {
                         IconButton(
                             onClick = {
                                 scope.launch {
-                                    DrawerState.apply { if (isClosed) open() else close() }
+                                    if (drawerState.isClosed) drawerState.open()
+                                    else drawerState.close()
                                 }
                             }
                         ) {
@@ -155,9 +177,9 @@ fun ListaLivros(navController: NavController) {
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     items(listaTarefas) { tarefa ->
                         val titulo = tarefa["tarefa"] as? String ?: "Sem título"
-                        val genero = tarefa["genero"] as? String ?: "Sem genero"
+                        val genero = tarefa["genero"] as? String ?: "Sem gênero"
                         val autor = tarefa["autor"] as? String ?: "Sem autor"
-                        val descricao = tarefa["descricao"] as? String ?: "Sem descricao"
+                        val descricao = tarefa["descricao"] as? String ?: "Sem descrição"
 
                         Column(
                             modifier = Modifier
@@ -175,28 +197,32 @@ fun ListaLivros(navController: NavController) {
                                     color = Color(0xFF1B5E20),
                                     fontSize = 18.sp
                                 )
-                                Icon(
-                                    Icons.Default.Delete,
-                                    contentDescription = "Apagar livro",
-                                    tint = Color.Red,
-                                    modifier = Modifier
-                                        .size(24.dp)
-                                        .clickable {
-                                            dataSource.deletarTarefa(tarefa["tarefa"].toString())
-                                            navController.navigate("ListaLivros")
-                                        }
-                                )
-                                Icon(
-                                    Icons.Default.Info,
-                                    contentDescription = "Descriçao livro",
-                                    tint = Color.Gray,
-                                    modifier = Modifier
-                                        .size(24.dp)
-                                        .clickable {
-                                            dataSource.descricaoTarefa(tarefa["tarefa"].toString())
-                                            navController.navigate("exibirDescricao/$titulo/$genero/$autor/$descricao")
-                                        }
-                                )
+                                Row {
+                                    Icon(
+                                        Icons.Default.Delete,
+                                        contentDescription = "Apagar livro",
+                                        tint = Color.Red,
+                                        modifier = Modifier
+                                            .size(24.dp)
+                                            .clickable {
+                                                dataSource.deletarTarefa(titulo)
+                                                navController.navigate("ListaLivros")
+                                            }
+                                    )
+                                    Spacer(modifier = Modifier.size(8.dp))
+                                    Icon(
+                                        Icons.Default.Info,
+                                        contentDescription = "Descrição livro",
+                                        tint = Color.Gray,
+                                        modifier = Modifier
+                                            .size(24.dp)
+                                            .clickable {
+                                                navController.navigate(
+                                                    "exibirDescricao/$titulo/$genero/$autor/$descricao"
+                                                )
+                                            }
+                                    )
+                                }
                             }
                             HorizontalDivider(
                                 modifier = Modifier.padding(vertical = 8.dp),
